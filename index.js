@@ -10,6 +10,7 @@ const { parseKotakTransaction } = require("./parseKotak");
 const gmailAuthRoutes = require("./gmailOAuth");
 const pool = require("./db");
 
+app.use("/auth", gmailAuthRoutes);
 app.use(express.json());
 
 const PORT = 3000;
@@ -172,7 +173,7 @@ app.get("/assets", async (req, res) => {
         a.name,
         a.type,
         a.institution,
-        av.value AS latest_value,
+        av.value::double precision AS latest_value,
         av.recorded_at::double precision AS latest_timestamp
       FROM assets a
       LEFT JOIN LATERAL (
