@@ -25,10 +25,9 @@ async function fetchKotakEmails(limit = 20) {
 
   const res = await gmail.users.messages.list({
     userId: "me",
-    q: "from:creditcardalerts@kotak.com",
+    q: "from:bankalerts@kotak.bank.in",
     maxResults: limit
   });
-
   return res.data.messages || [];
 }
 
