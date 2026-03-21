@@ -18,16 +18,18 @@ if (fs.existsSync("tokens.json")) {
   console.log("⚠️ tokens.json not found. Gmail import disabled.");
 }
 
-async function fetchKotakEmails(limit = 20) {
+// ✅ Fetch emails from BOTH Kotak + YES Bank
+async function fetchBankEmails(limit = 20) {
   if (!gmail) {
     throw new Error("Gmail not authenticated. Run /auth/google first.");
   }
 
   const res = await gmail.users.messages.list({
     userId: "me",
-    q: "from:bankalerts@kotak.bank.in",
+    q: 'from:(bankalerts@kotak.bank.in OR alerts@yes.bank.in) "spent"',
     maxResults: limit
   });
+
   return res.data.messages || [];
 }
 
@@ -67,5 +69,4 @@ async function readEmail(messageId) {
   return extractBody(res.data.payload);
 }
 
-module.exports = { fetchKotakEmails, readEmail };
-
+module.exports = { fetchBankEmails, readEmail };

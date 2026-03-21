@@ -5,8 +5,9 @@ const express = require("express");
 const app = express();
 const crypto = require("crypto"); 
 const { insertIfNotExists } = require("./transactionsRepo");
-const { fetchKotakEmails, readEmail } = require("./gmail");
+const { fetchBankEmails, readEmail } = require("./gmail");
 const { parseKotakTransaction } = require("./parseKotak");
+const { parseYesBankTransaction } = require("./parseYesBank");
 const gmailAuthRoutes = require("./gmailOAuth");
 const pool = require("./db");
 
@@ -130,7 +131,7 @@ app.post("/gmail/import", async (req, res) => {
   let skipped = 0;
 
   try {
-    const messages = await fetchKotakEmails(20);
+    const messages = await fetchBankEmails(20);
     console.log("GMAIL MESSAGES:", messages.length);
 
     for (const msg of messages) {
@@ -141,12 +142,11 @@ app.post("/gmail/import", async (req, res) => {
         continue;
       }
 
-      const txn = parseKotakTransaction(body);
-      if (!txn) {
+      const txn = parseKotakTransaction(body) || parseYesBankTransaction(body);
+      if (!txn || isNaN(txn.date)) {
         skipped++;
         continue;
       }
-
       const fingerprint = crypto
         .createHash("sha256")
         .update(txn.rawText)
